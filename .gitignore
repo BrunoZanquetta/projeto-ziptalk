@@ -1,0 +1,16 @@
+# Dependências
+/node_modules
+
+# Arquivos de Sessão do whatsapp-web.js
+/.wwebjs_auth/
+
+# Arquivos de Log
+npm-debug.log
+*.log
+
+# Arquivos de Sistema Operacional
+.DS_Store
+Thumbs.db
+
+# Arquivos de ambiente (se você usar)
+.env

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conectar ao WhatsApp</title>
+    <style>
+        body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background-color: #f0f2f5; margin: 0; }
+        .container { text-align: center; background-color: white; padding: 40px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        h1 { color: #128C7E; }
+        #qrcode-container { margin-top: 20px; min-height: 260px; display: flex; justify-content: center; align-items: center; }
+        #status { margin-top: 20px; font-size: 1.1em; color: #333; font-weight: bold; }
+        img { max-width: 250px; }
+        #logout-btn { display: none; margin-top: 20px; padding: 10px 20px; background-color: #ff4d4d; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 1em; }
+        #logout-btn:hover { background-color: #cc0000; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Conecte seu WhatsApp</h1>
+        <p>Escaneie o QR Code ou aguarde a reconexão automática.</p>
+        <div id="qrcode-container">
+            </div>
+        <div id="status">Conectando ao servidor...</div>
+        <button id="logout-btn">Desconectar e Gerar Novo QR Code</button>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+
+        const qrContainer = document.getElementById('qrcode-container');
+        const statusDiv = document.getElementById('status');
+        const logoutBtn = document.getElementById('logout-btn');
+
+        socket.on('qr_code', (url) => {
+            qrContainer.innerHTML = `<img src="${url}" alt="QR Code do WhatsApp">`;
+            logoutBtn.style.display = 'block'; // Mostra o botão de logout
+        });
+
+        socket.on('status_update', (message) => {
+            statusDiv.textContent = message;
+        });
+        
+        socket.on('connection_success', () => {
+            qrContainer.innerHTML = '<h2>Conexão estabelecida com sucesso!</h2><p>Você já pode fechar esta página.</p>';
+            logoutBtn.style.display = 'block'; // Mostra o botão de logout
+        });
+
+        logoutBtn.addEventListener('click', () => {
+            if (confirm('Tem certeza que deseja desconectar? Isso irá apagar sua sessão e você precisará escanear um novo QR Code.')) {
+                statusDiv.textContent = 'Desconectando...';
+                socket.emit('logout');
+            }
+        });
+    </script>
+</body>
+</html>
